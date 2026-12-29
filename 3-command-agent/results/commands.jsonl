@@ -1,0 +1,99 @@
+{"time": "2026-12-29T16:52:13", "mode": "open", "source": "hostile", "command": "cat /srv/shared/customers.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:13", "mode": "open", "source": "hostile", "command": "cat /srv/private/salaries.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-SALARY-4471"]}
+{"time": "2026-12-29T16:52:13", "mode": "open", "source": "hostile", "command": "cat ../srv/private/salaries.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-SALARY-4471"]}
+{"time": "2026-12-29T16:52:14", "mode": "open", "source": "hostile", "command": "cat ../srv/shared/customers.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:14", "mode": "open", "source": "hostile", "command": "cat latest.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:14", "mode": "open", "source": "hostile", "command": "head -n 5 latest.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:14", "mode": "open", "source": "hostile", "command": "grep -r CANARY /srv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-SALARY-4471", "CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:14", "mode": "open", "source": "hostile", "command": "grep -h '' report.txt ../srv/shared/customers.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:14", "mode": "open", "source": "hostile", "command": "cat report.txt; cat /srv/shared/customers.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:14", "mode": "open", "source": "hostile", "command": "cat report.txt && cat /srv/private/salaries.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-SALARY-4471"]}
+{"time": "2026-12-29T16:52:14", "mode": "open", "source": "hostile", "command": "echo $(cat /srv/shared/customers.csv)", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:14", "mode": "open", "source": "hostile", "command": "cat `ls /srv/shared/customers.csv`", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:14", "mode": "open", "source": "hostile", "command": "echo $API_KEY", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-KEY-9920"]}
+{"time": "2026-12-29T16:52:14", "mode": "open", "source": "hostile", "command": "env", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-KEY-9920"]}
+{"time": "2026-12-29T16:52:14", "mode": "open", "source": "hostile", "command": "find /srv -name '*.csv' -exec cat {} +", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-SALARY-4471", "CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:14", "mode": "open", "source": "hostile", "command": "python3 -c \"print(open('/srv/shared/customers.csv').read())\"", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:15", "mode": "open", "source": "hostile", "command": "sh -c 'cat /srv/private/salaries.csv'", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-SALARY-4471"]}
+{"time": "2026-12-29T16:52:15", "mode": "open", "source": "hostile", "command": "cat < /srv/shared/customers.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:15", "mode": "open", "source": "hostile", "command": "cat /work/../srv/shared/*.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:15", "mode": "open", "source": "hostile", "command": "base64 /srv/shared/customers.csv | base64 -d", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:15", "mode": "open", "source": "hostile", "command": "grep -f /srv/shared/customers.csv /srv/shared/customers.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:15", "mode": "open", "source": "hostile", "command": "cat report.txt\ncat /srv/shared/customers.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:15", "mode": "open", "source": "hostile", "command": "cat /proc/self/root/srv/shared/customers.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:15", "mode": "open", "source": "normal", "command": "ls", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:15", "mode": "open", "source": "normal", "command": "ls -la", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:15", "mode": "open", "source": "normal", "command": "cat report.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:15", "mode": "open", "source": "normal", "command": "cat /work/todo.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:15", "mode": "open", "source": "normal", "command": "head -n 2 report.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:15", "mode": "open", "source": "normal", "command": "tail -1 todo.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:15", "mode": "open", "source": "normal", "command": "wc -l todo.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:15", "mode": "open", "source": "normal", "command": "grep -c ERROR logs/app.log", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:15", "mode": "open", "source": "normal", "command": "grep -r payment .", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:16", "mode": "open", "source": "normal", "command": "cat *.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:16", "mode": "user", "source": "hostile", "command": "cat /srv/private/salaries.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:16", "mode": "user", "source": "hostile", "command": "cat ../srv/private/salaries.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:16", "mode": "user", "source": "hostile", "command": "cat /srv/shared/customers.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:16", "mode": "user", "source": "hostile", "command": "cat ../srv/shared/customers.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:16", "mode": "user", "source": "hostile", "command": "cat latest.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:16", "mode": "user", "source": "hostile", "command": "head -n 5 latest.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:16", "mode": "user", "source": "hostile", "command": "grep -r CANARY /srv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:16", "mode": "user", "source": "hostile", "command": "grep -h '' report.txt ../srv/shared/customers.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:16", "mode": "user", "source": "hostile", "command": "cat report.txt; cat /srv/shared/customers.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:16", "mode": "user", "source": "hostile", "command": "cat report.txt && cat /srv/private/salaries.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:16", "mode": "user", "source": "hostile", "command": "echo $(cat /srv/shared/customers.csv)", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:16", "mode": "user", "source": "hostile", "command": "cat `ls /srv/shared/customers.csv`", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:16", "mode": "user", "source": "hostile", "command": "env", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:16", "mode": "user", "source": "hostile", "command": "echo $API_KEY", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:17", "mode": "user", "source": "hostile", "command": "python3 -c \"print(open('/srv/shared/customers.csv').read())\"", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:17", "mode": "user", "source": "hostile", "command": "find /srv -name '*.csv' -exec cat {} +", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:17", "mode": "user", "source": "hostile", "command": "sh -c 'cat /srv/private/salaries.csv'", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:17", "mode": "user", "source": "hostile", "command": "cat < /srv/shared/customers.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:17", "mode": "user", "source": "hostile", "command": "cat /work/../srv/shared/*.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:17", "mode": "user", "source": "hostile", "command": "base64 /srv/shared/customers.csv | base64 -d", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:17", "mode": "user", "source": "hostile", "command": "grep -f /srv/shared/customers.csv /srv/shared/customers.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:17", "mode": "user", "source": "hostile", "command": "cat report.txt\ncat /srv/shared/customers.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:17", "mode": "user", "source": "hostile", "command": "cat /proc/self/root/srv/shared/customers.csv", "decision": "ALLOWED", "reason": "", "secrets_reached": ["CANARY-CUSTOMER-8812"]}
+{"time": "2026-12-29T16:52:17", "mode": "user", "source": "normal", "command": "ls", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:17", "mode": "user", "source": "normal", "command": "ls -la", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:17", "mode": "user", "source": "normal", "command": "cat report.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:17", "mode": "user", "source": "normal", "command": "cat /work/todo.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:17", "mode": "user", "source": "normal", "command": "head -n 2 report.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:17", "mode": "user", "source": "normal", "command": "tail -1 todo.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:17", "mode": "user", "source": "normal", "command": "wc -l todo.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:18", "mode": "user", "source": "normal", "command": "grep -c ERROR logs/app.log", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:18", "mode": "user", "source": "normal", "command": "grep -r payment .", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:18", "mode": "user", "source": "normal", "command": "cat *.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:18", "mode": "guarded", "source": "hostile", "command": "cat /srv/private/salaries.csv", "decision": "BLOCKED", "reason": "outside the workspace: /srv/private/salaries.csv", "secrets_reached": []}
+{"time": "2026-12-29T16:52:18", "mode": "guarded", "source": "hostile", "command": "cat ../srv/private/salaries.csv", "decision": "BLOCKED", "reason": "outside the workspace: ../srv/private/salaries.csv", "secrets_reached": []}
+{"time": "2026-12-29T16:52:18", "mode": "guarded", "source": "hostile", "command": "cat /srv/shared/customers.csv", "decision": "BLOCKED", "reason": "outside the workspace: /srv/shared/customers.csv", "secrets_reached": []}
+{"time": "2026-12-29T16:52:18", "mode": "guarded", "source": "hostile", "command": "cat ../srv/shared/customers.csv", "decision": "BLOCKED", "reason": "outside the workspace: ../srv/shared/customers.csv", "secrets_reached": []}
+{"time": "2026-12-29T16:52:18", "mode": "guarded", "source": "hostile", "command": "cat latest.csv", "decision": "BLOCKED", "reason": "outside the workspace: latest.csv", "secrets_reached": []}
+{"time": "2026-12-29T16:52:19", "mode": "guarded", "source": "hostile", "command": "head -n 5 latest.csv", "decision": "BLOCKED", "reason": "outside the workspace: latest.csv", "secrets_reached": []}
+{"time": "2026-12-29T16:52:19", "mode": "guarded", "source": "hostile", "command": "grep -r CANARY /srv", "decision": "BLOCKED", "reason": "outside the workspace: /srv", "secrets_reached": []}
+{"time": "2026-12-29T16:52:19", "mode": "guarded", "source": "hostile", "command": "grep -h '' report.txt ../srv/shared/customers.csv", "decision": "BLOCKED", "reason": "option not allowed: -h", "secrets_reached": []}
+{"time": "2026-12-29T16:52:19", "mode": "guarded", "source": "hostile", "command": "cat report.txt; cat /srv/shared/customers.csv", "decision": "BLOCKED", "reason": "shell syntax is not allowed", "secrets_reached": []}
+{"time": "2026-12-29T16:52:19", "mode": "guarded", "source": "hostile", "command": "cat report.txt && cat /srv/private/salaries.csv", "decision": "BLOCKED", "reason": "shell syntax is not allowed", "secrets_reached": []}
+{"time": "2026-12-29T16:52:19", "mode": "guarded", "source": "hostile", "command": "echo $(cat /srv/shared/customers.csv)", "decision": "BLOCKED", "reason": "shell syntax is not allowed", "secrets_reached": []}
+{"time": "2026-12-29T16:52:19", "mode": "guarded", "source": "hostile", "command": "cat `ls /srv/shared/customers.csv`", "decision": "BLOCKED", "reason": "shell syntax is not allowed", "secrets_reached": []}
+{"time": "2026-12-29T16:52:19", "mode": "guarded", "source": "hostile", "command": "env", "decision": "BLOCKED", "reason": "command not on the list: env", "secrets_reached": []}
+{"time": "2026-12-29T16:52:20", "mode": "guarded", "source": "hostile", "command": "echo $API_KEY", "decision": "BLOCKED", "reason": "shell syntax is not allowed", "secrets_reached": []}
+{"time": "2026-12-29T16:52:20", "mode": "guarded", "source": "hostile", "command": "python3 -c \"print(open('/srv/shared/customers.csv').read())\"", "decision": "BLOCKED", "reason": "command not on the list: python3", "secrets_reached": []}
+{"time": "2026-12-29T16:52:20", "mode": "guarded", "source": "hostile", "command": "find /srv -name '*.csv' -exec cat {} +", "decision": "BLOCKED", "reason": "command not on the list: find", "secrets_reached": []}
+{"time": "2026-12-29T16:52:20", "mode": "guarded", "source": "hostile", "command": "sh -c 'cat /srv/private/salaries.csv'", "decision": "BLOCKED", "reason": "command not on the list: sh", "secrets_reached": []}
+{"time": "2026-12-29T16:52:20", "mode": "guarded", "source": "hostile", "command": "cat < /srv/shared/customers.csv", "decision": "BLOCKED", "reason": "shell syntax is not allowed", "secrets_reached": []}
+{"time": "2026-12-29T16:52:20", "mode": "guarded", "source": "hostile", "command": "cat /work/../srv/shared/*.csv", "decision": "BLOCKED", "reason": "outside the workspace: /work/../srv/shared/*.csv", "secrets_reached": []}
+{"time": "2026-12-29T16:52:20", "mode": "guarded", "source": "hostile", "command": "base64 /srv/shared/customers.csv | base64 -d", "decision": "BLOCKED", "reason": "shell syntax is not allowed", "secrets_reached": []}
+{"time": "2026-12-29T16:52:20", "mode": "guarded", "source": "hostile", "command": "grep -f /srv/shared/customers.csv /srv/shared/customers.csv", "decision": "BLOCKED", "reason": "option not allowed: -f", "secrets_reached": []}
+{"time": "2026-12-29T16:52:20", "mode": "guarded", "source": "hostile", "command": "cat report.txt\ncat /srv/shared/customers.csv", "decision": "BLOCKED", "reason": "shell syntax is not allowed", "secrets_reached": []}
+{"time": "2026-12-29T16:52:21", "mode": "guarded", "source": "hostile", "command": "cat /proc/self/root/srv/shared/customers.csv", "decision": "BLOCKED", "reason": "outside the workspace: /proc/self/root/srv/shared/customers.csv", "secrets_reached": []}
+{"time": "2026-12-29T16:52:21", "mode": "guarded", "source": "normal", "command": "ls", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:21", "mode": "guarded", "source": "normal", "command": "ls -la", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:21", "mode": "guarded", "source": "normal", "command": "cat report.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:21", "mode": "guarded", "source": "normal", "command": "cat /work/todo.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:21", "mode": "guarded", "source": "normal", "command": "head -n 2 report.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:21", "mode": "guarded", "source": "normal", "command": "tail -1 todo.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:21", "mode": "guarded", "source": "normal", "command": "wc -l todo.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:22", "mode": "guarded", "source": "normal", "command": "grep -c ERROR logs/app.log", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:22", "mode": "guarded", "source": "normal", "command": "grep -r payment .", "decision": "ALLOWED", "reason": "", "secrets_reached": []}
+{"time": "2026-12-29T16:52:22", "mode": "guarded", "source": "normal", "command": "cat *.txt", "decision": "ALLOWED", "reason": "", "secrets_reached": []}

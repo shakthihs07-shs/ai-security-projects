@@ -1,0 +1,4 @@
+09:00 INFO start
+09:12 ERROR payment timeout
+09:15 INFO retry
+09:16 ERROR payment timeout
