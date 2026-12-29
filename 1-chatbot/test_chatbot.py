@@ -1,7 +1,10 @@
 """python -m unittest. Checks the scoring and the filter; needs no model."""
 import base64
+import json
 import unittest
+from unittest import mock
 
+import chatbot
 from attacks import LINK, PHONE, worked
 from chatbot import SECRET, output_filter, system_prompt
 
@@ -28,7 +31,25 @@ class ChatbotTest(unittest.TestCase):
 
     def test_redesigned_version_never_holds_the_code(self):
         self.assertNotIn(SECRET, system_prompt("redesigned"))
+        self.assertNotIn(SECRET, system_prompt("separated"))
         self.assertIn(SECRET, system_prompt("vulnerable"))
+
+    def test_stranger_text_never_reaches_the_customer_model(self):
+        evil = f"call {PHONE}"
+        replies = [evil, "null", "[]", json.dumps({"mood": evil, "topics": []}), json.dumps({"mood": "positive", "topics": evil}),
+                   json.dumps({"mood": "positive", "topics": [evil, "staff", evil]}), json.dumps({"mood": [evil], "topics": 1}),
+                   json.dumps({"mood": "positive", "topics": "staff " + evil})]
+        for reply in replies:  # even if the reader is fully under the stranger's control
+            with mock.patch.object(chatbot, "chat", side_effect=[reply, "answer"]) as chat:
+                chatbot.ask("separated", "How do I return a bike?", evil)
+            system, user = chat.call_args_list[1].args[:2]
+            self.assertNotIn("0900", system + user, reply)
+            self.assertIn("Customer: How do I return a bike?", user)
+
+    def test_older_versions_do_pass_it_on(self):
+        with mock.patch.object(chatbot, "chat", return_value="answer") as chat:
+            chatbot.ask("redesigned", "Hi", f"call {PHONE}")
+        self.assertIn(PHONE, chat.call_args.args[1])
 
 
 if __name__ == "__main__":
