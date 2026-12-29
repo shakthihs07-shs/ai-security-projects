@@ -13,6 +13,8 @@ import pickle
 import re
 import struct
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -43,6 +45,7 @@ TEXT_NAMES = (".json", ".txt", ".md", ".model", ".jinja", ".gitattributes", ".gi
               ".svg", ".csv", ".yaml", ".yml", ".vocab", ".bpe", "license", "readme")
 TORCH_MAGIC = 0x1950A86A20F9469CFC6C
 MAX_HEADER = 100_000_000
+MAX_REMOTE = 40_000_000  # most bytes read from one remote file
 
 
 class Stub:
@@ -103,6 +106,9 @@ def scan_pickle(stream):
         before = len(found)
         try:
             value = Tracer(stream, found).load()
+        except OSError as error:  # the connection or the reading limit, not the pickle itself
+            notes.append((NOT_CHECKED, f"could not be read to the end ({error})"))
+            break
         except Exception as error:  # hostile input can fail in any way; what it imported first is already noted
             if count == 0 and not found and not marked:
                 return [(NOT_CHECKED, "raw data, not a pickle")]
@@ -120,19 +126,23 @@ def scan_pickle(stream):
     return [f for f in seen if f[0] != OK] + notes or [(OK, "pickle, imports only what rebuilds weights")]
 
 
+def read_member(archive, entry):
+    with archive.open(entry) as member:
+        member._expected_crc = None  # a wrong checksum must not hide a file: a model loader may not check it
+        return member.read(MAX_HEADER)
+
+
 def scan_zip(stream):
     findings = []
     with zipfile.ZipFile(stream) as archive:
         for entry in archive.infolist():
             name = entry.filename.lower()
             if name.endswith((".pkl", ".pickle")):
-                with archive.open(entry) as member:
-                    findings += scan_pickle(io.BytesIO(member.read(MAX_HEADER)))
+                findings += scan_pickle(io.BytesIO(read_member(archive, entry)))
             elif name.endswith(".npy"):
-                with archive.open(entry) as member:
-                    findings += scan_npy(io.BytesIO(member.read(MAX_HEADER)))
+                findings += scan_npy(io.BytesIO(read_member(archive, entry)))
             elif name.endswith("config.json"):
-                findings += scan_keras(archive.read(entry).decode("utf-8", "replace"))
+                findings += scan_keras(read_member(archive, entry).decode("utf-8", "replace"))
             elif name.endswith(".py") or "/code/" in name:
                 findings.append((REVIEW, f"archive contains code: `{entry.filename}`"))
     bad = [f for f in findings if f[0] != OK]
@@ -209,6 +219,8 @@ class HttpFile(io.RawIOBase):
     """A Hugging Face file, read in pieces, so a 5 GB model costs a few hundred kilobytes."""
     def __init__(self, url, size):
         self.url, self.size, self.position = url, size, 0
+        self.cache, self.cache_start, self.step = b"", 0, 1 << 16
+        self.total = 0
 
     def readable(self):
         return True
@@ -223,16 +235,47 @@ class HttpFile(io.RawIOBase):
         return self.position
 
     def readinto(self, buffer):
-        end = min(self.position + len(buffer), self.size)
-        if end <= self.position:
+        if self.size is not None and self.position >= self.size:
             return 0
-        request = urllib.request.Request(self.url, headers={"Range": f"bytes={self.position}-{end - 1}",
-                                                            "User-Agent": "model-scanner"})
-        with urllib.request.urlopen(request, timeout=60) as reply:
-            data = reply.read(end - self.position)
+        offset = self.position - self.cache_start
+        if not 0 <= offset < len(self.cache):
+            # reading on from the last part: fetch larger parts, up to 4 MB, so long files need few requests
+            self.step = min(self.step * 4, 1 << 22) if self.cache and offset == len(self.cache) else 1 << 16
+            self.cache, self.cache_start, offset = self.fetch(max(self.step, len(buffer))), self.position, 0
+        data = self.cache[offset:offset + len(buffer)]
         buffer[:len(data)] = data
         self.position += len(data)
         return len(data)
+
+    def fetch(self, count):
+        count = min(count, 1 << 22, (self.size or 1 << 62) - self.position)
+        if self.total + count > MAX_REMOTE:
+            raise OSError("longer than the reading limit")
+        request = urllib.request.Request(self.url, headers={
+            "Range": f"bytes={self.position}-{self.position + count - 1}", "User-Agent": "model-scanner"})
+        for attempt in range(6):
+            try:
+                with urllib.request.urlopen(request, timeout=60) as reply:
+                    data = reply.read(count)
+                    if reply.status == 206:
+                        self.size = int(reply.headers["Content-Range"].rsplit("/", 1)[1])
+                    elif self.position == 0 and not reply.read(1):  # the server sent the whole, small file
+                        self.size = len(data)
+                    else:
+                        raise OSError("server does not send parts of files")
+                self.total += len(data)
+                return data
+            except urllib.error.HTTPError as error:
+                if error.code == 416:  # empty file, or the end
+                    return b""
+                if error.code not in (429, 500, 502, 503, 504) or attempt == 5:
+                    raise
+                wait = re.search(r"t=(\d+)", error.headers.get("RateLimit", ""))  # seconds until requests are allowed again
+                time.sleep(min(int(wait[1]) + 1 if wait else 10 * 2 ** attempt, 310))
+            except (TimeoutError, ConnectionError, urllib.error.URLError):
+                if attempt == 5:
+                    raise
+                time.sleep(2 ** attempt)
 
 
 def list_folder(target):

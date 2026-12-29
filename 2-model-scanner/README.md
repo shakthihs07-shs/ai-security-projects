@@ -22,7 +22,11 @@ Hugging Face files are read in small pieces, so a 5 GB model needs no 5 GB downl
 
 Report: [reports/poisoned-sample.md](reports/poisoned-sample.md)
 
-## Five real models
+## 1,000 popular models
+
+I scanned the 1,000 most downloaded models on Hugging Face and found no malicious code, but 78 contain pickles and offer no safetensors, and 35 ask to run the author's own code. **[Results and comparison with picklescan and ModelScan](SURVEY.md)**
+
+## Five models in detail
 
 Scanned on 29 December 2026. "Needs review" means a file can run code or is not what it claims. **It does not mean the model is malicious**, and no dangerous import was found in any of the five.
 
@@ -46,11 +50,11 @@ For all five, the safe way is the same: load only the safetensors files, without
 
 ## How I verified it
 
-`python -m unittest`: 7 tests. One poisoned sample is built in all six pickle versions, scanned, and then really loaded to prove that it works. The others are only scanned: renamed, broken on purpose, placed second in the file, hidden in a zip or numpy file, or put together from memory.
+`python -m unittest`: 9 tests. One poisoned sample is built in all six pickle versions, scanned, and then really loaded to prove that it works. The others are only scanned: renamed, broken on purpose, placed second in the file, hidden in a zip or numpy file, or put together from memory.
 
 ## Limits
 
 - "OK" means no code was found that runs on loading. It says nothing about hidden behaviour in the weights or wrong answers.
 - ONNX, HDF5 (`.h5`), TFLite and Flax files are reported as NOT CHECKED.
 - Python files are pointed out, not analysed.
-- Not compared with established scanners such as picklescan or ModelScan. Use one of those for real work.
+- This is a learning project. For real work use an established scanner such as picklescan, which found the same as mine in the [comparison](SURVEY.md) and is maintained.

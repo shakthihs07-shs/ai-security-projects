@@ -8,6 +8,7 @@ import struct
 import tempfile
 import unittest
 import zipfile
+from unittest import mock
 
 import scanner
 
@@ -55,6 +56,12 @@ class ScannerTest(unittest.TestCase):
     def test_hidden_payloads(self):
         bad = pickle.dumps(Payload(str(self.marker)))
         self.assertEqual(self.verdict("pytorch_model.bin", torch_zip(bad)), scanner.DANGEROUS)
+        broken = bytearray(torch_zip(bad))
+        for at in (14, broken.rindex(b"PK\x01\x02") + 16):  # the checksum, stored twice
+            broken[at] ^= 0xFF
+        with self.assertRaises(zipfile.BadZipFile):
+            zipfile.ZipFile(io.BytesIO(broken)).read("model/data.pkl")
+        self.assertEqual(self.verdict("pytorch_model.bin", bytes(broken)), scanner.DANGEROUS)
         self.assertEqual(self.verdict("harmless.txt", bad), scanner.DANGEROUS)          # renamed
         self.assertEqual(self.verdict("a.pkl", bad[:-1] + b"\xff"), scanner.DANGEROUS)  # runs, then breaks
         self.assertEqual(self.verdict("a.pkl", pickle.dumps([1]) + bad), scanner.DANGEROUS)  # second pickle
@@ -76,6 +83,15 @@ class ScannerTest(unittest.TestCase):
         good = struct.pack("<Q", len(header)) + header + b"\0\0\0\0"
         self.assertEqual(self.verdict("model.safetensors", good), scanner.OK)
 
+    def test_a_broken_connection_is_not_a_verdict(self):
+        class Cut(io.BytesIO):
+            def read(self, size=-1):
+                if self.tell() > 5:
+                    raise OSError("cut off")
+                return super().read(size)
+
+        self.assertEqual(scanner.scan_pickle(Cut(pickle.dumps(list(range(99)))))[0][0], scanner.NOT_CHECKED)
+
     def test_fake_safetensors(self):
         self.assertEqual(self.verdict("model.safetensors", pickle.dumps(Payload("x"))), scanner.REVIEW)
 
@@ -92,6 +108,35 @@ class ScannerTest(unittest.TestCase):
         self.assertEqual(self.verdict("model.h5", b"\x89HDF\r\n\x1a\n"), scanner.NOT_CHECKED)
         self.assertEqual(self.verdict("raw.bin", b"\x01\x02\x03\x04" * 9), scanner.NOT_CHECKED)
         self.assertEqual(self.verdict("broken.bin", b"PK\x03\x04 broken"), scanner.NOT_CHECKED)
+
+    def test_reading_in_parts_gives_the_same_bytes(self):
+        content = os.urandom(3_000_000)
+        requests = []
+
+        class Reply(io.BytesIO):
+            status = 206
+
+        def answer(request, timeout):
+            start, end = map(int, request.headers["Range"][6:].split("-"))
+            requests.append(end - start + 1)
+            reply = Reply(content[start:end + 1])
+            reply.headers = {"Content-Range": f"bytes {start}-{end}/{len(content)}"}
+            return reply
+
+        with mock.patch("urllib.request.urlopen", answer):
+            stream = io.BufferedReader(scanner.HttpFile("https://example.invalid", None), 1 << 16)
+            self.assertEqual(stream.read(10), content[:10])
+            stream.seek(-100, 2)
+            self.assertEqual(stream.read(), content[-100:])
+            stream.seek(5)
+            self.assertEqual(b"".join(iter(lambda: stream.read(70_001), b"")), content[5:])
+            self.assertLess(len(requests), 12)
+            short = scanner.HttpFile("https://example.invalid", None)
+            short.read(16)
+            short.seek(0)
+            self.assertEqual(io.BufferedReader(short).read(scanner.MAX_HEADER), content)  # asking for more is fine
+            with mock.patch.object(scanner, "MAX_REMOTE", 1_000_000), self.assertRaisesRegex(OSError, "limit"):
+                io.BufferedReader(scanner.HttpFile("https://example.invalid", None)).read()
 
 
 if __name__ == "__main__":

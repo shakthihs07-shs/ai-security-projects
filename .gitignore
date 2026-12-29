@@ -1,3 +1,5 @@
 __pycache__/
 *.pyc
 3-command-agent/results/try.jsonl
+2-model-scanner/survey/models.json
+2-model-scanner/private/
